@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Управление товарами</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        .product { border: 1px solid #ccc; margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .high-discount { background-color: #2E8B57; color: white; }
+        .out-of-stock { background-color: #ADD8E6; }
+        .price-old { text-decoration: line-through; color: red; }
+        .price-new { color: black; font-weight: bold; }
+        button, a.button { display: inline-block; padding: 5px 10px; margin: 2px; text-decoration: none; background: #007BFF; color: white; border-radius: 3px; }
+        .admin-buttons { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Товары</h1>
+    <div>
+        {% if session.username %}
+            Привет, {{ session.username }} ({{ session.role }}) | <a href="/logout">Выйти</a>
+        {% else %}
+            <a href="/login">Войти</a> | <a href="/register">Регистрация</a>
+        {% endif %}
+    </div>
+    <hr>
+    {% if user_role == 'admin' %}
+        <a href="/add_product" class="button">Добавить товар</a>
+    {% endif %}
+    <hr>
+    {% for product in products %}
+        <div class="product
+            {% if product.discount > 15 %} high-discount
+            {% elif product.quantity == 0 %} out-of-stock
+            {% endif %}">
+            <h3>{{ product.name }}</h3>
+            <p>Цена:
+                {% if product.discount > 0 %}
+                    <span class="price-old">{{ product.price }} руб.</span>
+                    <span class="price-new">{{ (product.price * (100 - product.discount) / 100)|round(2) }} руб.</span>
+                {% else %}
+                    {{ product.price }} руб.
+                {% endif %}
+                (скидка {{ product.discount }}%)
+            </p>
+            <p>Остаток: {{ product.quantity }} шт.</p>
+            {% if user_role == 'admin' %}
+                <div class="admin-buttons">
+                    <a href="/edit_product/{{ product.id }}">Редактировать</a>
+                    <a href="/delete_product/{{ product.id }}" onclick="return confirm('Удалить?')">Удалить</a>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+</body>
+</html>
